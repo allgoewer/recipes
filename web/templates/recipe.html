@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ recipe.name }}{% endblock %}
+{% block content %}
+<h1>{{ recipe.name }}</h1>
+
+{% if image_url %}
+<img class="detail" src="{{ image_url }}" alt="{{ recipe.name }}">
+{% endif %}
+
+<form method="get">
+  <label>Portionen:
+    <input type="number" name="portions" min="1" max="50" value="{{ portions }}">
+  </label>
+  <button type="submit">Neu berechnen</button>
+</form>
+
+<h2>Zutaten</h2>
+<ul>
+  {% for amount, name in ingredients %}
+  <li>{% if amount %}{{ amount }} {% endif %}{{ name }}</li>
+  {% endfor %}
+</ul>
+
+<h2>Zubereitung</h2>
+<ol>
+  {% for step in steps %}
+  <li>{{ step }}</li>
+  {% endfor %}
+</ol>
+
+<form class="print-form" method="post" action="{{ url_for('recipe_print', slug=slug) }}">
+  <label>Portionen:
+    <input type="number" name="portions" min="1" max="50" value="{{ portions }}">
+  </label>
+  <button type="submit">Drucken</button>
+</form>
+{% endblock %}

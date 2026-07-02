@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Rezepte{% endblock %}
+{% block content %}
+<h1>Rezepte</h1>
+<input type="search" id="search" class="search" placeholder="Suchen…" autofocus>
+<ul class="recipe-list" id="recipe-list">
+  {% for recipe in recipes %}
+  <li data-search="{{ recipe.search }}">
+    <a href="{{ url_for('recipe_detail', slug=recipe.slug) }}">
+      {% if recipe.image_url %}
+        <img src="{{ recipe.image_url }}" alt="{{ recipe.name }}">
+      {% else %}
+        <div class="no-image"></div>
+      {% endif %}
+      <div>{{ recipe.name }}</div>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+<p id="no-results" class="no-results" hidden>Keine Rezepte gefunden.</p>
+<script>
+  const searchInput = document.getElementById("search");
+  const items = [...document.querySelectorAll("#recipe-list li")];
+  const noResults = document.getElementById("no-results");
+
+  searchInput.addEventListener("input", () => {
+    const terms = searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let visibleCount = 0;
+    for (const item of items) {
+      const haystack = item.dataset.search;
+      const matches = terms.every((term) => haystack.includes(term));
+      item.hidden = !matches;
+      if (matches) visibleCount++;
+    }
+    noResults.hidden = visibleCount !== 0;
+  });
+</script>
+{% endblock %}
