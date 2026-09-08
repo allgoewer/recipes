@@ -1,4 +1,5 @@
 name: Tiramisu
+image: img/placeholder-dessert.png
 portions: 8
 ingredients:
   - 500 g; Mascarpone
