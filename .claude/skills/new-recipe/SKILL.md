@@ -63,8 +63,11 @@ the exact structure below so rendering doesn't break.
 
 ## After creating the file
 
-Optionally verify it renders:
+Optionally verify it renders. `bin/to-typ.py` emits a document without the
+preamble — bixie prepends that when printing — so a local preview has to supply
+bixie's preamble and fonts itself:
 ```
-uv run bin/to-typ.py <the-new-file>.yml | typst compile -f - /tmp/preview.png
+uv run bin/to-typ.py <the-new-file>.yml | cat ~/dev/bixie/assets/typst/preamble.typ - \
+  | typst compile --font-path ~/dev/bixie/assets/typst/fonts - /tmp/preview.png
 ```
-(requires `typst-preamble.typ` to be installed at `/usr/local/bin/typst-preamble.typ` as referenced in `bin/to-typ.py`; skip this check if that's not available in the current environment).
+(requires a bixie checkout at `~/dev/bixie`; skip this check if that's not available in the current environment).

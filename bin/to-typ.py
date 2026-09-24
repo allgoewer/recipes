@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+import base64
 import sys
 import yaml
 import jinja2
-
-PREAMBLE = "/usr/local/bin/typst-preamble.typ"
 
 TEMPLATE = jinja2.Template("""
 #set text(lang: "de")
@@ -13,8 +12,8 @@ TEMPLATE = jinja2.Template("""
 
 #show: recipe.with(
   portions: {{ portions }},
-  {%- if image_path %}
-  img: image("{{ image_path }}"),
+  {%- if image %}
+  img: image(base64.decode("{{ image }}")),
   {%- endif %}
   ingredients: (
     {%- for ingredient in recipe.ingredients %}
@@ -27,6 +26,20 @@ TEMPLATE = jinja2.Template("""
 + {{ step }}
 {% endfor %}
 """)
+
+
+def encoded_image(path: str | None) -> str | None:
+    """typst jobs reach bixie without sidecar files, so the image travels
+    inside the document as base64."""
+    if not path:
+        return None
+
+    try:
+        with open(path, "rb") as f:
+            return base64.b64encode(f.read()).decode("ascii")
+    except OSError as e:
+        print(f"skipping image: {e}", file=sys.stderr)
+        return None
 
 
 def terminate_sentence(sentence: str) -> str:
@@ -72,9 +85,6 @@ if __name__ == "__main__":
     with open(sys.argv[1], "r") as f:
         recipe = yaml.safe_load(f)
 
-    with open(PREAMBLE, "r") as f:
-        preamble = f.read()
-
     try:
         portions = int(sys.argv[2])
     except IndexError:
@@ -84,5 +94,5 @@ if __name__ == "__main__":
     recipe["ingredients"] = [scale_ingredient(i, portions / recipe["portions"])
                              for i in recipe["ingredients"]]
 
-    print(preamble + TEMPLATE.render(portions=portions, recipe=recipe,
-                          image_path=recipe.get("image")))
+    print(TEMPLATE.render(portions=portions, recipe=recipe,
+                          image=encoded_image(recipe.get("image"))))

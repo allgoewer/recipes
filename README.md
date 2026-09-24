@@ -1,8 +1,19 @@
 # Print recipes to a receipt printer
 
-Call `bin/precipe` to select and print to lp -d bixolon.
+Call `bin/precipe` to select a recipe and print it. Printing goes through
+[bixie](https://dev.gz.llgoewer.de/bix/) (`~/dev/bixie`), which prepends the
+shared typst preamble, supplies the fonts and drives the receipt printer —
+`bin/bix-print` posts the document there, and `BIXIE_URL` overrides the endpoint.
 
-Call `bin/to-typ.py kässpätzle.yml | typst compile -f - example.png` to generate the following example:
+`bin/to-typ.py` therefore emits a document *without* the preamble. To render one
+locally, supply bixie's preamble and fonts:
+
+```sh
+bin/to-typ.py kässpätzle.yml | cat ~/dev/bixie/assets/typst/preamble.typ - \
+  | typst compile --font-path ~/dev/bixie/assets/typst/fonts - example.png
+```
+
+which generates the following example:
 
 ![](example.png)
 

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Print a typst document read from stdin via bixie (~/dev/bixie).
+# bixie prepends the shared preamble and owns the fonts and the printer queue.
+
+set -eu
+
+curl -sS --fail-with-body \
+    -F typst="@-" \
+    "${BIXIE_URL:-https://dev.gz.llgoewer.de/bix/print}"

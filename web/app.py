@@ -119,7 +119,7 @@ def recipe_print(slug):
 
     try:
         subprocess.run(
-            f'bin/to-typ.py "{slug}.yml" {portions} | typst compile --font-path /usr/local/bin/typst-fonts - - | lp -d bixolon',
+            f'bin/to-typ.py "{slug}.yml" {portions} | bin/bix-print',
             shell=True,
             cwd=REPO_ROOT,
             check=True,
@@ -129,7 +129,8 @@ def recipe_print(slug):
         )
         flash(f"{recipe['name']} wird gedruckt ({portions} Portionen).", "success")
     except subprocess.CalledProcessError as e:
-        flash(f"Drucken fehlgeschlagen: {e.stderr}", "error")
+        # curl --fail-with-body writes bixie's error text to stdout.
+        flash(f"Drucken fehlgeschlagen: {e.stdout or e.stderr}", "error")
     except subprocess.TimeoutExpired:
         flash("Drucken fehlgeschlagen: Zeitüberschreitung.", "error")
 
